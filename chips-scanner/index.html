@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chips Scanner</title>
+<meta name="claude:search" content="Spaß-App, die so tut, als würde sie Kartoffelchips in der Nähe aufspüren. Man drückt auf Scannen, ein Radar dreht sich und am Ende erscheint ein greller Alarm mit Entfernung oder eine Entwarnung. Plakatives Design in Orange, Schwarz und Rot. Prank-App, Fake-Detektor, Radar-Scherz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Archivo:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--y:#ff9f1a;--k:#111;--r:#e8141e;--w:#fff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--y);color:var(--k);font:16px/1.4 Archivo,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;min-height:100dvh;transition:background .2s}
+h1,.big,button{font-family:Bungee,Impact,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.tape{height:22px;background:repeating-linear-gradient(-45deg,var(--k) 0 16px,var(--y) 16px 32px);flex:none}
+header{text-align:center;padding:14px 16px 4px}
+h1{margin:0;font-size:clamp(38px,12vw,64px);line-height:1;letter-spacing:.01em;cursor:pointer;user-select:none}
+.sub{font-weight:800;font-size:14px;margin-top:6px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--r);margin-right:6px;animation:bl 1s infinite}
+.armed .dot{animation:none}
+@keyframes bl{50%{opacity:.2}}
+</style>
+<div class="tape"></div>
+<header>
+  <h1 id="title">CHIPS<br>SCANNER</h1>
+  <div class="sub"><span class="dot"></span>Knusper-Detektor · Version 4.2.0</div>
+</header>
+
+<style>
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:12px 16px}
+.radar{position:relative;width:min(78vw,340px);aspect-ratio:1;border-radius:50%;background:var(--k);border:8px solid var(--k);box-shadow:0 0 0 6px var(--y),0 0 0 12px var(--k);overflow:hidden}
+.ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,212,0,.35)}
+.ring:nth-child(2){inset:16%}.ring:nth-child(3){inset:32%}
+.cross{position:absolute;inset:0;background:linear-gradient(var(--k),var(--k)),linear-gradient(90deg,transparent calc(50% - 1px),rgba(255,212,0,.35) 0 calc(50% + 1px),transparent 0),linear-gradient(transparent calc(50% - 1px),rgba(255,212,0,.35) 0 calc(50% + 1px),transparent 0);background-size:0 0,100% 100%,100% 100%}
+.sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,212,0,.85),rgba(255,212,0,0) 70deg,transparent 360deg);opacity:0}
+.on .sweep{opacity:1;animation:sp 1.1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.blip{position:absolute;width:22px;height:22px;margin:-11px;border-radius:50%;background:var(--r);box-shadow:0 0 0 0 rgba(232,20,30,.8);opacity:0}
+.blip.show{opacity:1;animation:pu .7s infinite}
+@keyframes pu{to{box-shadow:0 0 0 26px rgba(232,20,30,0)}}
+.cloud{position:absolute;font-size:12px;color:var(--y);font-weight:800;opacity:0}
+.mid{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--y);pointer-events:none}
+.mid .big{font-size:clamp(30px,10vw,48px);line-height:1}
+.mid small{display:block;font-weight:800;font-size:14px;margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(92vw,420px)}
+.stat{background:var(--k);color:var(--y);border-radius:12px;padding:8px 6px;text-align:center}
+.stat b{display:block;font-family:Bungee,sans-serif;font-size:18px;line-height:1.2}
+.stat span{font-size:12px;font-weight:800}
+</style>
+<main>
+  <div class="radar" id="radar">
+    <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+    <div class="cross"></div>
+    <div class="sweep"></div>
+    <div class="blip" id="blip"></div>
+    <div class="mid"><div><div class="big" id="pct">BEREIT</div><small id="hint">Handy hochhalten &amp; scannen</small></div></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="s1">–</b><span>Knusper-Index</span></div>
+    <div class="stat"><b id="s2">–</b><span>Signal</span></div>
+    <div class="stat"><b id="s3">–</b><span>Radius</span></div>
+  </div>
+</main>
+
+<style>
+.ctl{padding:8px 16px 14px;display:flex;flex-direction:column;align-items:center;gap:8px}
+button{font-size:clamp(22px,7vw,30px);border:0;border-radius:18px;padding:18px 20px;width:min(92vw,420px);background:var(--r);color:var(--w);box-shadow:0 7px 0 var(--k);cursor:pointer;letter-spacing:.02em}
+button:active{transform:translateY(5px);box-shadow:0 2px 0 var(--k)}
+button:focus-visible{outline:4px solid var(--k);outline-offset:4px}
+button:disabled{opacity:.7}
+.note{font-size:13px;font-weight:500;opacity:.75;text-align:center}
+</style>
+<div class="ctl">
+  <button id="go">SCAN STARTEN</button>
+  <div class="note"><a href="../" style="color:inherit">Alle Apps</a></div>
+</div>
+<div class="tape"></div>
+
+<style>
+#alarm{position:fixed;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:var(--r);color:var(--w);animation:fl .35s steps(1) infinite}
+#alarm.show{display:flex}
+#alarm.ok{background:var(--k);color:var(--y);animation:none}
+@keyframes fl{50%{background:var(--k);color:var(--y)}}
+#alarm .big{font-size:clamp(46px,15vw,92px);line-height:.95}
+#alarm .icon{font-family:Bungee,sans-serif;font-size:clamp(70px,24vw,130px);line-height:1}
+#alarm .det{font-weight:800;font-size:clamp(17px,5vw,22px);line-height:1.35}
+#alarm .det b{font-family:Bungee,sans-serif;font-weight:400}
+#alarm button{background:var(--w);color:var(--k);box-shadow:0 7px 0 rgba(0,0,0,.5);margin-top:10px}
+</style>
+<div id="alarm" role="alertdialog" aria-live="assertive">
+  <div class="icon" id="aIcon">!</div>
+  <div class="big" id="aHead">CHIPS<br>ERKANNT</div>
+  <div class="det" id="aDet"></div>
+  <button id="again">SCHLIESSEN</button>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const sorte=['Paprika','Salz','Sour Cream','Chili','Salz & Essig','Käse-Zwiebel','Barbecue','Ungarisch'];
+const where=['im Rucksack','in der Jackentasche','im Federmäppchen','in der Hosentasche','unterm Pulli','im Hoodie-Ärmel','in der Schublade','in der Brotzeitbox','unterm Kopfkissen'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let armed=false; // versteckter Schalter: true = Chips werden erkannt
+let ac,busy=false,beepT;
+
+// Geheimer Schalter: 3x auf den Titel tippen. Punkt blinkt = kein Treffer, Punkt dauerhaft rot = Treffer
+let taps=0,tapT;
+$('title').addEventListener('click',()=>{taps++;clearTimeout(tapT);tapT=setTimeout(()=>taps=0,600);
+  if(taps>=3){taps=0;armed=!armed;document.body.classList.toggle('armed',armed)}});
+
+function tone(f,d,type='square',vol=.12){try{
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.value=vol;
+  o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
+function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+
+function scan(){
+  if(busy)return;busy=true;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  const hit=armed;
+  $('go').disabled=true;$('go').textContent='SCANNE …';
+  $('radar').classList.add('on');$('blip').classList.remove('show');
+  $('hint').textContent='Suche nach Knistergeräuschen';
+  const dur=3200+Math.random()*1800,t0=performance.now();
+  let rate=520;
+  const loop=()=>{
+    const p=Math.min(1,(performance.now()-t0)/dur);
+    $('pct').textContent=Math.round(p*100)+'%';
+    $('s1').textContent=hit?Math.round(p*87+Math.random()*12):Math.round(Math.random()*9);
+    $('s2').textContent=(hit?Math.round(40+p*58):Math.round(5+Math.random()*15))+'%';
+    $('s3').textContent=(10-p*8).toFixed(1)+' m';
+    if(p<1)requestAnimationFrame(loop);else finish(hit);
+  };
+  requestAnimationFrame(loop);
+  const beep=()=>{tone(hit?880:660,.08);rate=Math.max(hit?110:380,rate*(hit?.86:.97));beepT=setTimeout(beep,rate)};
+  beep();
+  if(hit)setTimeout(()=>{const b=$('blip');b.style.left=(25+Math.random()*50)+'%';b.style.top=(25+Math.random()*50)+'%';b.classList.add('show')},dur*.45);
+}
+
+function finish(hit){
+  clearTimeout(beepT);
+  $('radar').classList.remove('on');
+  const a=$('alarm');
+  if(hit){
+    const d=(0.4+Math.random()*3.2).toFixed(1).replace('.',',');
+    a.classList.remove('ok');
+    $('aIcon').textContent='!';
+    $('aHead').innerHTML='CHIPS<br>ERKANNT';
+    $('aDet').innerHTML='Entfernung: <b>'+d+' m</b><br>Sorte: <b>'+pick(sorte)+'</b><br>Vermutlich '+pick(where)+'<br>Knistergefahr: <b>EXTREM</b>';
+    vib([300,120,300,120,600]);
+    let n=0;const siren=()=>{if(n++<10&&a.classList.contains('show')&&!a.classList.contains('ok')){tone(n%2?1100:700,.3,'sawtooth',.15);setTimeout(siren,320)}};
+    setTimeout(siren,50);
+  }else{
+    a.classList.add('ok');
+    $('aIcon').textContent='✓';
+    $('aHead').innerHTML='ALLES<br>SAUBER';
+    $('aDet').innerHTML='Keine Chips im Umkreis von <b>10 m</b>.<br>Gefunden nur: <b>'+pick(['Apfelschnitze','Karottensticks','ein Pausenbrot','Krümel von gestern','eine leere Tüte'])+'</b>';
+    tone(523,.15,'sine',.15);setTimeout(()=>tone(784,.25,'sine',.15),160);
+  }
+  a.classList.add('show');
+  $('pct').textContent=hit?'TREFFER':'SAUBER';$('hint').textContent=hit?'Chipsquelle lokalisiert':'Nichts gefunden';
+  busy=false;$('go').disabled=false;$('go').textContent='SCAN STARTEN';
+}
+
+$('go').addEventListener('click',scan);
+$('again').addEventListener('click',()=>{$('alarm').classList.remove('show')});
+$('alarm').addEventListener('click',e=>{if(e.target.id!=='again')$('alarm').classList.remove('show')});
+}
+</script>
+</body>
+</html>
