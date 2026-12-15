@@ -103,7 +103,6 @@ button:disabled{opacity:.7}
 <script>
 {
 const $=id=>document.getElementById(id);
-const where=['im Rucksack','in der Jackentasche','im Federmäppchen','in der Hosentasche','unterm Pulli','im Hoodie-Ärmel','im Schuh','in der Brotzeitbox'];
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 let armed=false; // versteckter Schalter: true = Vape wird erkannt
 let ac,busy=false,beepT;
@@ -151,7 +150,7 @@ function finish(hit){
     a.classList.remove('ok');
     $('aIcon').textContent='!';
     $('aHead').innerHTML='VAPE<br>ERKANNT';
-    $('aDet').innerHTML='Entfernung: <b>'+d+' m</b><br>Vermutlich '+pick(where)+'<br>Gefahrenstufe: <b>EXTREM</b>';
+    $('aDet').innerHTML='Entfernung: <b>'+d+' m</b><br>Gefahrenstufe: <b>EXTREM</b>';
     vib([300,120,300,120,600]);
     let n=0;const siren=()=>{if(n++<10&&a.classList.contains('show')&&!a.classList.contains('ok')){tone(n%2?1100:700,.3,'sawtooth',.15);setTimeout(siren,320)}};
     setTimeout(siren,50);

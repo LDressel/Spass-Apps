@@ -104,7 +104,6 @@ button:disabled{opacity:.7}
 {
 const $=id=>document.getElementById(id);
 const sorte=['Paprika','Salz','Sour Cream','Chili','Salz & Essig','Käse-Zwiebel','Barbecue','Ungarisch'];
-const where=['im Rucksack','in der Jackentasche','im Federmäppchen','in der Hosentasche','unterm Pulli','im Hoodie-Ärmel','in der Schublade','in der Brotzeitbox','unterm Kopfkissen'];
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 let armed=false; // versteckter Schalter: true = Chips werden erkannt
 let ac,busy=false,beepT;
@@ -152,7 +151,7 @@ function finish(hit){
     a.classList.remove('ok');
     $('aIcon').textContent='!';
     $('aHead').innerHTML='CHIPS<br>ERKANNT';
-    $('aDet').innerHTML='Entfernung: <b>'+d+' m</b><br>Sorte: <b>'+pick(sorte)+'</b><br>Vermutlich '+pick(where)+'<br>Knistergefahr: <b>EXTREM</b>';
+    $('aDet').innerHTML='Entfernung: <b>'+d+' m</b><br>Sorte: <b>'+pick(sorte)+'</b><br>Knistergefahr: <b>EXTREM</b>';
     vib([300,120,300,120,600]);
     let n=0;const siren=()=>{if(n++<10&&a.classList.contains('show')&&!a.classList.contains('ok')){tone(n%2?1100:700,.3,'sawtooth',.15);setTimeout(siren,320)}};
     setTimeout(siren,50);
