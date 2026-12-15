@@ -29,7 +29,7 @@ h1{margin:0;font-size:clamp(38px,12vw,64px);line-height:1;letter-spacing:.01em;c
 <div class="tape"></div>
 <header>
   <h1 id="title">CHIPS<br>SCANNER</h1>
-  <div class="sub"><span class="dot"></span>Knusper-Detektor · Version 4.2.0</div>
+  <div class="sub"><span class="dot"></span>Snack-Sensor aktiv</div>
 </header>
 
 <style>
@@ -62,7 +62,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
     <div class="mid"><div><div class="big" id="pct">BEREIT</div><small id="hint">Handy hochhalten &amp; scannen</small></div></div>
   </div>
   <div class="stats">
-    <div class="stat"><b id="s1">–</b><span>Knusper-Index</span></div>
+    <div class="stat"><b id="s1">–</b><span>Partikel</span></div>
     <div class="stat"><b id="s2">–</b><span>Signal</span></div>
     <div class="stat"><b id="s3">–</b><span>Radius</span></div>
   </div>
@@ -125,7 +125,7 @@ function scan(){
   const hit=armed;
   $('go').disabled=true;$('go').textContent='SCANNE …';
   $('radar').classList.add('on');$('blip').classList.remove('show');
-  $('hint').textContent='Suche nach Knistergeräuschen';
+  $('hint').textContent='Analysiere Umgebung';
   const dur=3200+Math.random()*1800,t0=performance.now();
   let rate=520;
   const loop=()=>{
@@ -151,19 +151,19 @@ function finish(hit){
     a.classList.remove('ok');
     $('aIcon').textContent='!';
     $('aHead').innerHTML='CHIPS<br>ERKANNT';
-    $('aDet').innerHTML='Entfernung: <b>'+d+' m</b><br>Sorte: <b>'+pick(sorte)+'</b><br>Knistergefahr: <b>EXTREM</b>';
+    $('aDet').innerHTML='Entfernung: <b>'+d+' m</b><br>Sorte: <b>'+pick(sorte)+'</b>';
     vib([300,120,300,120,600]);
     let n=0;const siren=()=>{if(n++<10&&a.classList.contains('show')&&!a.classList.contains('ok')){tone(n%2?1100:700,.3,'sawtooth',.15);setTimeout(siren,320)}};
     setTimeout(siren,50);
   }else{
     a.classList.add('ok');
-    $('aIcon').textContent='✓';
-    $('aHead').innerHTML='ALLES<br>SAUBER';
-    $('aDet').innerHTML='Keine Chips im Umkreis von <b>10 m</b>.<br>Gefunden nur: <b>'+pick(['Apfelschnitze','Karottensticks','ein Pausenbrot','Krümel von gestern','eine leere Tüte'])+'</b>';
+    $('aIcon').textContent='–';
+    $('aHead').innerHTML='KEINE<br>CHIPS';
+    $('aDet').innerHTML='Kein Signal im Umkreis von <b>10 m</b>.';
     tone(523,.15,'sine',.15);setTimeout(()=>tone(784,.25,'sine',.15),160);
   }
   a.classList.add('show');
-  $('pct').textContent=hit?'TREFFER':'SAUBER';$('hint').textContent=hit?'Chipsquelle lokalisiert':'Nichts gefunden';
+  $('pct').textContent=hit?'TREFFER':'NEGATIV';$('hint').textContent=hit?'Quelle lokalisiert':'Nichts gefunden';
   busy=false;$('go').disabled=false;$('go').textContent='SCAN STARTEN';
 }
 
